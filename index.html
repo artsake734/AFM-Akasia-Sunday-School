@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunday School | AFM Akasia Assembly</title>
+<style>
+:root{--navy:#123A7A;--deep:#0B2552;--gold:#C79A3B;--goldtxt:#EBCB7A;--ink:#14203A;--muted:#47556F;--bg:#FBF9F4;--line:#E4DAC3;--red:#B3202F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--deep);margin:0}
+a{color:var(--navy)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.banner{background:#fff;text-align:center}.banner img{display:block;width:100%;max-width:900px;margin:0 auto}
+nav{background:var(--navy);border-bottom:4px solid var(--gold);position:sticky;top:0;z-index:5}
+nav div{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:14px 14px;white-space:nowrap;min-height:44px}
+nav a:hover{background:var(--deep)}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 48px;display:grid;gap:36px}
+h2{font-size:26px;padding-bottom:8px;border-bottom:2px solid var(--gold);margin-bottom:16px}
+.sunday{background:var(--navy);color:#fff;border-radius:16px;padding:28px;border-bottom:6px solid var(--gold)}
+.sunday h2{color:#fff;border:0;margin:0 0 4px;padding:0;font-size:32px}
+.sunday .when{color:var(--goldtxt);font-weight:600;margin-bottom:14px}
+.verse{background:var(--deep);border-radius:10px;padding:12px 16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.cls{background:rgba(255,255,255,.12);border-radius:10px;padding:12px 14px}
+.cls b{display:block}.cls small{color:#DCE6F8}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:32px}
+.item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.d{flex:0 0 58px;text-align:center;background:#fff;border:2px solid var(--gold);border-radius:10px;padding:6px 0;font:700 22px/1 Georgia,serif;color:var(--deep)}
+.d span{display:block;font:600 12px/1 system-ui,sans-serif;color:var(--muted);margin-top:4px}
+.t{font-weight:700}.m{font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{font:inherit;font-weight:600;padding:10px 16px;min-height:44px;border-radius:999px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff}
+.badge{display:inline-block;font-size:13px;font-weight:700;background:#EAF0FB;color:var(--deep);border-radius:6px;padding:2px 8px;margin-right:6px}
+.btn{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:8px;min-height:44px}
+.btn.gold{background:var(--gold);color:var(--deep)}
+.ann{background:#fff;border-left:5px solid var(--red);border-radius:6px;padding:12px 16px;margin-bottom:10px}
+.empty{color:var(--muted);font-style:italic}
+footer{background:var(--deep);color:#DCE6F8;text-align:center;padding:20px 16px;border-top:4px solid var(--gold)}
+</style>
+</head>
+<body>
+<div class="banner"><img src="logo.png" alt="AFM Akasia Assembly. Encounter God Here."></div>
+<nav aria-label="Sections"><div><a href="#sunday">This Sunday</a><a href="#events">Events</a><a href="#dates">Important dates</a><a href="#schedule">Teaching schedule</a><a href="#materials">Materials</a><a href="#news">Announcements</a></div></nav>
+<main>
+<p id="status" class="ann" hidden>We could not load the latest information. Please refresh the page in a moment.</p>
+<section class="sunday" id="sunday"><h1 style="display:none">Sunday School</h1><h2>This Sunday</h2><div class="when" id="sunWhen"></div><div id="sunBody"></div></section>
+<div class="two">
+<section id="events"><h2>Upcoming events</h2><div id="eventsList"></div></section>
+<section id="dates"><h2>Important dates</h2><div id="datesList"></div></section>
+</div>
+<section id="schedule"><h2>Teaching schedule</h2><div class="chips" id="chips" role="group" aria-label="Filter by class"></div><div id="schedList"></div></section>
+<section id="materials"><h2>Teaching material</h2><div id="matList"></div></section>
+<section id="news"><h2>Announcements</h2><div id="newsList"></div></section>
+</main>
+<footer>AFM Akasia Assembly Sunday School</footer>
+<script>
+/* STEP 4: paste your five published CSV links between the quotes below.
+   Leave a link empty ("") and that section shows the sample data instead. */
+const SHEETS={
+  events:"https://docs.google.com/spreadsheets/d/e/2PACX-1vQ0aTu6Vn6kvMTKHhhMfpv5NxZfZHfOqzrjsT_zBndJQgCeksaE7QIIsErjo3sfXrq8a6PJkwNLMevR/pub?gid=0&single=true&output=csv",
+  importantDates:"https://docs.google.com/spreadsheets/d/e/2PACX-1vQ0aTu6Vn6kvMTKHhhMfpv5NxZfZHfOqzrjsT_zBndJQgCeksaE7QIIsErjo3sfXrq8a6PJkwNLMevR/pub?gid=1854182970&single=true&output=csv",
+  schedule:"https://docs.google.com/spreadsheets/d/e/2PACX-1vQ0aTu6Vn6kvMTKHhhMfpv5NxZfZHfOqzrjsT_zBndJQgCeksaE7QIIsErjo3sfXrq8a6PJkwNLMevR/pub?gid=1162285093&single=true&output=csv",
+  materials:"https://docs.google.com/spreadsheets/d/e/2PACX-1vQ0aTu6Vn6kvMTKHhhMfpv5NxZfZHfOqzrjsT_zBndJQgCeksaE7QIIsErjo3sfXrq8a6PJkwNLMevR/pub?gid=348914013&single=true&output=csv",
+  announcements:"https://docs.google.com/spreadsheets/d/e/2PACX-1vQ0aTu6Vn6kvMTKHhhMfpv5NxZfZHfOqzrjsT_zBndJQgCeksaE7QIIsErjo3sfXrq8a6PJkwNLMevR/pub?gid=1071338403&single=true&output=csv"
+};
+const CLASSES=["Heavenly Hearts","Salvation Squad","Agape Teens"];
+
+/* SAMPLE DATA (used only while a link above is empty) */
+let events=[{Date:"2026-12-24",Title:"Christmas Eve Service",Time:"18:00",Venue:"Main hall",Description:"Families welcome"},{Date:"2027-02-07",Title:"Family fun day",Time:"10:00",Venue:"Church grounds",Description:"Games and a braai"}];
+let importantDates=[{Date:"2026-12-27",Title:"No Sunday School",Notes:"Holiday break"},{Date:"2027-01-10",Title:"New term begins",Notes:"All classes resume"}];
+let schedule=[
+{Date:"2026-12-20",Class:"Heavenly Hearts Book 1",Teacher:"[Teacher]",Topic:"The Shepherds",Scripture:"Luke 2:8-20",MemoryVerse:"John 3:16"},
+{Date:"2026-12-20",Class:"Heavenly Hearts Book 2",Teacher:"[Teacher]",Topic:"The Birth of Jesus",Scripture:"Luke 2:1-20",MemoryVerse:"John 3:16"},
+{Date:"2026-12-20",Class:"Salvation Squad Book 1",Teacher:"[Teacher]",Topic:"The Wise Men",Scripture:"Matthew 2:1-12",MemoryVerse:"John 3:16"},
+{Date:"2026-12-20",Class:"Agape Teens Book 1",Teacher:"[Teacher]",Topic:"Why Jesus came",Scripture:"John 3:16-21",MemoryVerse:"John 3:16"},
+{Date:"2027-01-10",Class:"Salvation Squad Book 2",Teacher:"[Teacher]",Topic:"Jesus as a Boy",Scripture:"Luke 2:41-52",MemoryVerse:"Luke 2:52"}];
+let materials=[{Topic:"The Birth of Jesus",Class:"Heavenly Hearts Book 2",Type:"PDF",Link:"#"},{Topic:"Christmas story animation",Class:"All",Type:"Video",Link:"#"},{Topic:"Why Jesus came",Class:"Agape Teens Book 1",Type:"PDF",Link:"#"}];
+let announcements=[{Date:"2026-12-20",Message:"Bring a wrapped gift for the toy drive."}];
+
+/* Turns the text of a CSV file into a list of rows keyed by your column headers */
+function parseCSV(t){
+  if(!t.trim())return [];
+  const rows=[];let r=[],c="",q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch=='"')q=true;
+    else if(ch==','){r.push(c);c=""}
+    else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);rows.push(r);r=[];c=""}
+    else c+=ch}
+  if(c!==""||r.length){r.push(c);rows.push(r)}
+  const h=rows.shift().map(x=>x.trim());
+  return rows.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||"").trim()])));
+}
+async function getSheet(url){
+  const res=await fetch(url,{cache:"no-store"});
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  return parseCSV(await res.text());
+}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dt=s=>new Date(s+"T00:00:00");
+const today=new Date(new Date().toDateString());
+const upcoming=a=>a.filter(r=>dt(r.Date)>=today).sort((x,y)=>dt(x.Date)-dt(y.Date));
+const box=r=>{const d=dt(r.Date);return `<div class="d">${d.getDate()}<span>${d.toLocaleDateString("en-ZA",{month:"short"})}</span></div>`};
+const none=t=>`<p class="empty">${t}</p>`;
+let cls="All";
+
+function renderSunday(){
+  const next=upcoming(schedule)[0];
+  if(!next){$("sunWhen").textContent="";$("sunBody").innerHTML=none("The next lessons will be posted soon.");return}
+  const rows=schedule.filter(r=>r.Date===next.Date);
+  $("sunWhen").textContent=dt(next.Date).toLocaleDateString("en-ZA",{weekday:"long",day:"numeric",month:"long"});
+  const verse=rows.find(r=>r.MemoryVerse);
+  $("sunBody").innerHTML=(verse?`<div class="verse">Memory verse: <b>${esc(verse.MemoryVerse)}</b></div>`:"")+
+    `<div class="grid">${rows.map(r=>`<div class="cls"><b>${esc(r.Class)}</b>${esc(r.Topic)}<br><small>${esc(r.Scripture)} with ${esc(r.Teacher)}</small></div>`).join("")}</div>`;
+}
+function renderEvents(){
+  const e=upcoming(events);
+  $("eventsList").innerHTML=e.length?e.map(r=>`<div class="item">${box(r)}<div><div class="t">${esc(r.Title)}</div><div class="m">${esc(r.Time)}, ${esc(r.Venue)}</div><div>${esc(r.Description)}</div></div></div>`).join(""):none("No events coming up yet.");
+}
+function renderDates(){
+  const e=upcoming(importantDates);
+  $("datesList").innerHTML=e.length?e.map(r=>`<div class="item">${box(r)}<div><div class="t">${esc(r.Title)}</div><div>${esc(r.Notes)}</div></div></div>`).join(""):none("No important dates yet.");
+}
+function renderSchedule(){
+  const rows=upcoming(schedule).filter(r=>cls==="All"||r.Class.startsWith(cls));
+  $("schedList").innerHTML=rows.length?rows.map(r=>`<div class="item">${box(r)}<div><div class="t">${esc(r.Topic)}</div><div><span class="badge">${esc(r.Class)}</span></div><div class="m">${esc(r.Scripture)}, taught by ${esc(r.Teacher)}</div></div></div>`).join(""):none("No lessons planned for this class yet.");
+}
+function renderMaterials(){
+  const rows=materials.filter(r=>cls==="All"||r.Class.startsWith(cls)||r.Class==="All");
+  $("matList").innerHTML=rows.length?rows.map(r=>`<div class="item"><div style="flex:1"><div class="t">${esc(r.Topic)}</div><div class="m">${esc(r.Class)}, ${esc(r.Type)}</div></div><a class="btn gold" href="${esc(r.Link)}" target="_blank" rel="noopener">Open</a></div>`).join(""):none("No material for this class yet.");
+}
+function renderNews(){
+  const rows=announcements.slice().sort((a,b)=>dt(b.Date)-dt(a.Date));
+  $("newsList").innerHTML=rows.length?rows.map(r=>`<div class="ann">${esc(r.Message)}</div>`).join(""):none("No announcements.");
+}
+function renderChips(){
+  $("chips").innerHTML=["All",...CLASSES].map(c=>`<button type="button" aria-pressed="${c===cls}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  $("chips").querySelectorAll("button").forEach(b=>b.onclick=()=>{cls=b.dataset.c;renderChips();renderSchedule();renderMaterials()});
+}
+function renderAll(){renderSunday();renderEvents();renderDates();renderSchedule();renderMaterials();renderNews()}
+async function load(){
+  const map={events:v=>events=v,importantDates:v=>importantDates=v,schedule:v=>schedule=v,materials:v=>materials=v,announcements:v=>announcements=v};
+  const failed=[];
+  await Promise.all(Object.keys(SHEETS).filter(k=>SHEETS[k]).map(async k=>{
+    try{map[k](await getSheet(SHEETS[k]))}catch(e){failed.push(k+" ("+e.message+")");console.error(k,e)}
+  }));
+  if(failed.length){$("status").textContent="We could not load the latest information for: "+failed.join(", ")+". Please refresh in a moment.";$("status").hidden=false}
+  renderAll();
+}
+renderChips();renderAll();load();
+</script>
+</body>
+</html>
